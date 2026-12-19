@@ -35,6 +35,11 @@ section,dialog{border:2.5px solid var(--ink);border-radius:24px;background:#fffe
 #sortEnd details{background:white;padding:16px;border-radius:12px}summary{cursor:pointer;font-weight:bold}
 @media(max-width:690px){.format .pair{display:grid;grid-template-columns:repeat(6,1fr)}.format .pair button{grid-column:span 2}.format .pair button:nth-child(n+4){grid-column:span 3}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 7px}#cards>button,.entry{font-size:14px;gap:5px;padding:9px 6px}#cards span{width:24px;height:24px}#sortTop{padding:10px}#sortTop .row{font-size:16px}}
 @media(max-height:480px){#sortTop{position:static}}
+#cards button.misstep,#orderMsg[role=alert]{background:#ffe1d8;color:#952c10;border-color:#af3514}
+#orderMsg{padding:4px 8px}#orderMsg[role=alert]{font-weight:bold;border-radius:8px}
+#cards button.misstep span{background:#b13214;color:white}
+#cards button:disabled{opacity:1;box-shadow:none;color:#276350}
+.entry small{color:#883200;margin:0;background:#ffdf8c;padding:4px;border-radius:6px}
 </style>
 </head><body><header><div><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" stroke="#172f32" stroke-width="3" fill="#ffcd45"></circle><path d="M3 12H29L20 19L18 30H14L12 19Z" fill="#172f32"></path><circle cx="16" cy="16" r="3" fill="white"></circle></svg>駕照練習場</div><div><button class="plain" onclick="guide()">考前小抄</button><button class="plain" id="quit" onclick="exitGame()" hidden="">回首頁</button></div></header>
 <main id="app"></main>
@@ -327,55 +332,47 @@ const sequence=[
 '開紅火，接通電源','念出並確認手煞車、充電、機油、溫度、油量','調整左後視鏡','調整中央後視鏡','調整右後視鏡',
 '啟動引擎','確認儀表板正常','試踩腳煞車兩下，念「煞車正常」','打左方向燈','踩穩腳煞車','放下手煞車','打入 D 檔',
 '探頭看左後方','看右後方','查看左後視鏡','確認安全，平穩起步','車動後立即改打右方向燈，準備右轉上坡']
-let deck,rank,checking,marked,tries
+let deck,rank,checking,slips
 function orderStart(){
  quit.hidden=false
  deck=sequence.slice(0,sequence.length-road).map((_,j)=>j)
  for(let j=deck.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[deck[k],deck[j]]=[deck[j],deck[k]]}
- rank=[];checking=marked=false;tries=0
+ rank=[];checking=false;slips=[]
  app.innerHTML='<div id="sorter"><div id="sortTop"></div><div id="cards"></div><div id="sortEnd"></div></div>'
  drawOrder();scrollTo(0,0)
 }
 function toggleRank(n){
- const j=rank.indexOf(n)
- if(j<0)rank.push(n);else rank.splice(j,1)
- marked=false;drawOrder()
+ if(checking||n<rank.length||rank.length===deck.length)return
+ if(n!==rank.length){
+   slips.push(rank.length)
+   drawOrder(n)
+ }else{
+   rank.push(n)
+   drawOrder()
+   if(rank.length===deck.length)scrollTo(0,0)
+ }
  el('step'+n)?.focus({preventScroll:true})
 }
-function shiftRank(j,d){
- const k=j+d
- if(k<0||k>=rank.length)return
- const y=el('step'+rank[j]).getBoundingClientRect().top
- ;[rank[j],rank[k]]=[rank[k],rank[j]]
- marked=false;drawOrder()
- const moved=el('step'+rank[k])
- window.scrollBy(0,moved.getBoundingClientRect().top-y)
- moved.querySelector(d<0?'.up':'.down').focus({preventScroll:true})
-}
 function reviewOrder(v){checking=v;drawOrder();scrollTo(0,0)}
-function submitOrder(){
- if(rank.length!==deck.length)return
- marked=true;tries++;reviewOrder(true)
-}
-function drawOrder(){
- const count=rank.length,total=deck.length,full=count===total,correct=rank.filter((n,j)=>n===j).length,won=marked&&correct===total
- const hint=rank.findIndex((n,j)=>n!==j),next=hint<0?count:hint
+function drawOrder(bad=-1){
+ const count=rank.length,total=deck.length,won=count===total,wrong=bad>=0
  quit.hidden=won
- let action=won?'<button onclick="home()">回首頁</button><button onclick="orderStart()">再排一次</button>':
- checking?'<button onclick="reviewOrder(false)">返回選取</button>'+(full?'<button onclick="submitOrder()">送出檢查</button>':''):
- '<button onclick="toggleRank(rank[rank.length-1])" '+(!count?'disabled':'')+'>復原上步</button><button onclick="reviewOrder(true)" '+(!count?'disabled':'')+'>'+(full?'檢查順序':'查看順序')+'</button>'
- const note=won?'第 '+tries+' 次送出，全程順序正確！':marked?'紅色步驟位置不對。用 ↑ ↓ 調整，再送出檢查。':checking?'用 ↑ ↓ 移動步驟。'+(full?'排好後送出檢查。':'還有 '+(total-count)+' 步，返回選取即可繼續。'):full?'已全部選完！按「檢查順序」調整或送出。':'依序點卡片編號，再點一次取消，後面的編號會往前補。'
- el('sortTop').innerHTML='<div class="row"><b>'+(road?'道考':'場考')+' · '+(won?'排序成功！':checking?'我的順序':'全流程排序')+'</b><strong>'+(marked?'位置正確 '+correct:count)+' / '+total+'</strong></div><div class="bar"><div style="width:'+100*(marked?correct:count)/total+'%"></div></div><div role="status">'+note+'</div>'+(!hard&&next<total?'<div class="tip">第 '+(next+1)+' 步　'+sequence[next]+'</div>':'')+'<div class="controls">'+action+'</div>'
- el('cards').className=checking?'ordered':''
- el('cards').innerHTML=(checking?rank:deck).map(n=>{
- const j=rank.indexOf(n),label='<span>'+(j<0?'+':j+1)+'</span><b>'+sequence[n]+'</b>'
- if(!checking)return '<button id="step'+n+'" aria-pressed="'+(j>=0)+'" onclick="toggleRank('+n+')">'+label+'</button>'
- return '<div id="step'+n+'" class="entry '+(marked?(j===n?'right':'wrong'):'')+'">'+label+(marked?'<strong>'+(j===n?'✓':'✕')+'</strong>':'')+(won?'':'<button class="up" aria-label="上移第 '+(j+1)+' 步" onclick="shiftRank('+j+',-1)" '+(!j?'disabled':'')+'>↑</button><button class="down" aria-label="下移第 '+(j+1)+' 步" onclick="shiftRank('+j+',1)" '+(j===count-1?'disabled':'')+'>↓</button>')+'</div>'
+ const action=won?'<button onclick="home()">回首頁</button><button onclick="orderStart()">再排一次</button>':
+ checking?'<button onclick="reviewOrder(false)">繼續排序</button>':
+ '<button onclick="rank.pop();drawOrder()" '+(!count?'disabled':'')+'>復原上步</button><button onclick="reviewOrder(true)" '+(!count?'disabled':'')+'>查看順序</button>'
+ const note=won?(slips.length?'全部排對了！中途選錯 '+slips.length+' 次，以下標記需要複習的步驟。':'全部一次排對，漂亮出發！'):
+ wrong?'✕ 順序不對，請重選第 '+(count+1)+' 步。':
+ checking?'已排好的步驟會保留。':count?'✓ 已排對 '+count+' 步，請選第 '+(count+1)+' 步。':'依序點選卡片。選錯會立即提醒，答對的步驟會保留。'
+ el('sortTop').innerHTML='<div class="row"><b>'+(road?'道考':'場考')+' · '+(won?'排序成功！':checking?'我的順序':'全流程排序')+'</b><strong>'+count+' / '+total+'</strong></div><div class="bar"><div style="width:'+100*count/total+'%"></div></div><div id="orderMsg" role="'+(wrong?'alert':'status')+'">'+note+'</div>'+(!hard&&!won&&!checking?'<div class="tip">第 '+(count+1)+' 步　'+sequence[count]+'</div>':'')+'<div class="controls">'+action+'</div>'
+ const ordered=checking||won
+ el('cards').className=ordered?'ordered':''
+ el('cards').innerHTML=(ordered?rank:deck).map(n=>{
+ const picked=n<count,label='<span>'+(picked?n+1:n===bad?'✕':'+')+'</span><b>'+sequence[n]+'</b>'
+ if(!ordered)return '<button id="step'+n+'" aria-pressed="'+picked+'" '+(picked?'disabled':n===bad?'class="misstep" aria-invalid="true"':'')+' onclick="toggleRank('+n+')">'+label+'</button>'
+ return '<div class="entry right">'+label+(won&&slips.includes(n)?'<small>再複習</small>':'<strong>✓</strong>')+'</div>'
  }).join('')
- el('sortEnd').innerHTML=marked&&!won?'<details><summary>對照正確順序</summary><ol>'+sequence.slice(0,total).map(t=>'<li>'+t+'</li>').join('')+'</ol></details>':''
 }
-
-function home(){sim=null;quit.hidden=true;app.innerHTML='<section>'+hero.innerHTML+'<div class="panel grid"><div><h3>01　選擇路線</h3>'+pair(['場考','道考'],road,'road')+'<small>'+(road?'練到安全起步，後續依實際路況操作。':'起步後還要準備右轉上坡。')+'</small></div><div><h3>02　練習模式</h3>'+pair(['提示練習','記憶挑戰'],hard,'hard')+'<small>'+(hard?'先自己想，答錯可重試，結束後複習錯題。':'跟著口訣做動作，記住每個步驟。')+'</small></div><div class="format"><h3>03　選擇題型</h3>'+pair(formats,kind,'kind')+'<small>'+['從選項中點出正確動作。','自己輸入關鍵字或數字，答錯可以重填。','交替玩選擇題和填空題，每回合隨機決定先玩哪一種。','點車身、開車門，坐進駕駛座操作方向燈與排檔。','把打亂的全部步驟排回正確順序，再送出檢查。'][kind]+'</small></div></div><div style="padding:0 5% 26px"><button class="go" style="margin:0" onclick="kind===4?orderStart():kind===3?runSim():start()">開始'+(kind===4?'排序':kind===3?'模擬':hard?'挑戰':'練習')+'　→</button></div></section>'}
+function home(){sim=null;quit.hidden=true;app.innerHTML='<section>'+hero.innerHTML+'<div class="panel grid"><div><h3>01　選擇路線</h3>'+pair(['場考','道考'],road,'road')+'<small>'+(road?'練到安全起步，後續依實際路況操作。':'起步後還要準備右轉上坡。')+'</small></div><div><h3>02　練習模式</h3>'+pair(['提示練習','記憶挑戰'],hard,'hard')+'<small>'+(hard?'先自己想，答錯可重試，結束後複習錯題。':'跟著口訣做動作，記住每個步驟。')+'</small></div><div class="format"><h3>03　選擇題型</h3>'+pair(formats,kind,'kind')+'<small>'+['從選項中點出正確動作。','自己輸入關鍵字或數字，答錯可以重填。','交替玩選擇題和填空題，每回合隨機決定先玩哪一種。','點車身、開車門，坐進駕駛座操作方向燈與排檔。','依序點選全部步驟，選錯立即提醒，答對自動編號。'][kind]+'</small></div></div><div style="padding:0 5% 26px"><button class="go" style="margin:0" onclick="kind===4?orderStart():kind===3?runSim():start()">開始'+(kind===4?'排序':kind===3?'模擬':hard?'挑戰':'練習')+'　→</button></div></section>'}
 function guide(){book.innerHTML='<div class="row"><h2>起步口訣</h2><button onclick="book.close()">關閉</button></div><ol>'+list().filter((_,n)=>![1,3].includes(n)).map(t=>'<li>'+t[4]+'</li>').join('')+'</ol><small>僅供停車時背誦。遊戲依點選或輸入的答案計分，不會錄音。</small>';book.showModal()}
 function exitGame(){book.innerHTML='<h2>結束這次練習？</h2><p>這次的進度會清除。</p><div class="row"><button onclick="book.close()">繼續練習</button><button onclick="book.close();home()">回首頁</button></div>';book.showModal()}
 function start(redo=false){if(!redo){const offset=Math.floor(Math.random()*2);fillSet=new Set(list().filter((t,j)=>kind===1||(kind===2&&j%2===offset)))}review=redo;steps=redo?[...errors]:list();i=earned=0;errors=[];quit.hidden=false;next();scrollTo(0,0)}
