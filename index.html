@@ -1,0 +1,389 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>起步記憶王｜駕照練習場</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6e9;color:#172f32;font:16px/1.55 "Noto Sans TC","Noto Sans CJK TC",sans-serif;--ink:#172f32;--sun:#ffcd45;--green:#006957}header,main,footer{max-width:980px;margin:auto;padding:0 22px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:80px;font-weight:900;font-size:19px}header svg{vertical-align:middle;margin-right:8px}button,a{color:inherit;font:inherit;font-weight:bold;cursor:pointer;touch-action:manipulation}button{background:#fffef9;border:2px solid var(--ink);border-radius:13px;padding:12px;box-shadow:0 3px var(--ink);transition:transform .15s}button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px);box-shadow:none}.plain{font-size:14px;border:none;background:none;box-shadow:none;padding:7px;text-decoration:underline;text-underline-offset:4px}
+section,dialog{border:2.5px solid var(--ink);border-radius:24px;background:#fffef9;overflow:hidden;box-shadow:0 5px var(--ink)}.intro{position:relative;background:#a5e2e6}.scape{width:100%;display:block}.title{position:absolute;top:12%;left:5%}h1{font-size:clamp(36px,6vw,66px);letter-spacing:-2px;line-height:1.15;margin:14px 0 10px;font-weight:1000}.tag{font:bold 13px monospace;letter-spacing:2px;padding:6px 11px;border:2px solid;border-radius:8px;background:var(--sun);display:inline-block;transform:rotate(-3deg)}.title p{margin:0;font-weight:bold}.panel{padding:28px 5% 32px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.pair{display:flex;background:#eeefe8;padding:5px;border-radius:14px;gap:4px}.pair button{flex:1;background:none;border-color:transparent;box-shadow:none;padding:10px 0}.pair .on{background:var(--green);color:white;border-color:var(--ink)}h3{margin:0 0 10px;font-size:17px}small,footer{color:#536761;font-size:13px}small{display:block;margin-top:8px}.go{display:block;width:100%;background:var(--sun);font-size:20px;margin-top:24px}footer{padding-top:22px;padding-bottom:18px}.game{max-width:720px;margin:auto}.bar{height:13px;background:#fff;border:2px solid;border-radius:30px;overflow:hidden;margin-top:15px}.bar div{background:#2fbd8e;height:100%}.top{background:#b9ebdf;padding:20px 5%;border-bottom:2px solid}.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}.answers button{min-height:70px;font-size:17px}.answers .done{background:#d7f1df;color:#256048;box-shadow:none;border-color:#689b86;cursor:default}.answers .bad{background:#ffdbca;border-color:#b43a17}h2{margin:6px 0 10px;font-size:26px}.note{background:#fff2c2;padding:12px 16px;border-radius:12px;margin:14px 0 20px}.error{background:#ffe0cc;color:#8a2600}dialog{width:min(560px,92%);max-height:83dvh;overflow:auto;color:inherit;padding:24px}dialog::backdrop{background:#13292599}li{margin:10px 0}strong{color:var(--green)}.score{font:bold 56px monospace}.flag{background:repeating-conic-gradient(#172f32 0 25%,transparent 0 50%) 0 0/20px 20px;height:20px}
+@media(max-width:710px){header,main,footer{padding-inline:14px}header{height:62px;font-size:16px}.title{position:relative;padding:22px 0 0;left:0;text-align:center}.title p{font-size:14px}.scape{width:151%;margin-left:-51%;margin-top:-2%}.grid{grid-template-columns:1fr;gap:16px}.panel{padding:19px 5% 24px}h1{margin:8px 0 3px;font-size:40px}h3{margin:0 0 6px}.pair button{padding:6px 0}.answers button{font-size:16px;padding:8px}.go{margin-top:17px}footer{flex-wrap:wrap}.tag{font-size:11px}h2{font-size:22px}}
+.line{font-size:19px;font-weight:bold;line-height:2.9}.line input{width:106px;border:0;border-bottom:3px solid #006957;border-radius:6px;background:#eff6f3;font:inherit;line-height:2;text-align:center;margin:3px;color:inherit}.line input[readonly]{background:#ceefdd}.line input[aria-invalid=true]{background:#ffe2d7;border-color:#a13210}.format{grid-column:1/-1}.grid{padding-bottom:20px}
+#sim{background:#162d34;color:white;max-width:840px;margin:auto}
+#sim .row{padding:12px 4%}#sim .bar{margin:0;border:none;height:5px;background:#435764;border-radius:0}#sim .bar div{background:#ffcd45;transition:width .35s}
+#sim button{color:var(--ink)}#sim .plain{color:white}
+#stage{position:relative;overflow:hidden;isolation:isolate;background:#3d535a}
+#stage svg{display:block;width:100%}#stage svg *{transition:transform .5s,opacity .35s,fill .4s}
+#stage .pin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:5px 10px;border-radius:22px;font-size:clamp(12px,2vw,16px);min-width:42px;min-height:35px;line-height:1.2;border:2px solid white;background:#142e39f2;color:white;box-shadow:0 2px 6px #0007}
+#stage .pin:hover{background:#005d55}#stage .pin.target{background:#ffcf42;border-color:#fff8da;color:#142e39;animation:shine 1.4s infinite}
+#stage .pin.checked{background:#006957}#stage .pin:active{scale:.95}
+#sim .coach{padding:14px 4%;background:#fffbef;color:#172f32;min-height:116px}
+#sim h3{margin:3px 0}#sim .coach small{margin:0}#sim .warn{color:#ae3510}#sim .go{margin-top:10px}
+@keyframes shine{50%{box-shadow:0 0 0 7px #ffcd454d}}
+@keyframes blink{50%{opacity:.08}}.flash{animation:blink .75s steps(1) infinite;fill:#62ff9a}
+@keyframes drive{to{stroke-dashoffset:-60}}.moving #dashes{animation:drive .75s linear infinite}
+@keyframes peek{50%{transform:scale(1.42)}}#stage .peek{animation:peek .9s}
+@keyframes throb{50%{transform:translateY(16px) scaleY(.85)}}#stage .press{animation:throb .52s}
+@keyframes scan{0%{opacity:0}35%{opacity:1}100%{opacity:0}}#stage .scan{animation:scan .9s}
+@media(max-width:570px){#stage .pin{padding:4px 4px;min-width:34px;min-height:32px}#sim .row{font-size:14px}.format .pair button{font-size:14px}.format .pair button.on{font-size:13px}#sim h3{font-size:16px}#stage svg{width:100%;height:clamp(225px,65vw,350px)}}
+#sortTop{position:sticky;z-index:3;top:0;background:#fffdf5;padding:13px 17px;border:2px solid;border-radius:16px;box-shadow:0 3px var(--ink);font-size:14px}
+#sortTop .row{font-size:18px}#sortTop .bar{margin:8px 0;height:10px}#sortTop .tip{color:var(--green);font-weight:bold;margin-top:4px}
+.controls{display:flex;gap:10px;margin-top:9px}.controls button{flex:1;padding:7px}.controls button:last-child{background:var(--sun)}
+#sorter button:disabled{opacity:.42;cursor:default;transform:none}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+#cards>button,.entry{display:flex;align-items:center;gap:9px;text-align:left;font-size:15px;padding:11px;line-height:1.45;scroll-margin-top:225px}
+#cards span{display:grid;place-items:center;border-radius:50%;background:#edf0e8;width:29px;height:29px;flex:none;font-weight:bold}
+#cards [aria-pressed=true],.entry.right{background:#dbf2df;border-color:#246d5e}
+#cards [aria-pressed=true] span,.entry span{background:var(--green);color:white}
+#cards.ordered{grid-template-columns:1fr;gap:7px}.entry{border-radius:12px;border:1px solid #adb8b4;background:white}.entry b{flex:1}.entry button{padding:5px;width:40px;font-size:18px;box-shadow:0 1px}
+.entry.wrong{background:#ffe5d7;border-color:#b64b2e}.wrong strong{color:#a32f10}
+#sortEnd details{background:white;padding:16px;border-radius:12px}summary{cursor:pointer;font-weight:bold}
+@media(max-width:690px){.format .pair{display:grid;grid-template-columns:repeat(6,1fr)}.format .pair button{grid-column:span 2}.format .pair button:nth-child(n+4){grid-column:span 3}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 7px}#cards>button,.entry{font-size:14px;gap:5px;padding:9px 6px}#cards span{width:24px;height:24px}#sortTop{padding:10px}#sortTop .row{font-size:16px}}
+@media(max-height:480px){#sortTop{position:static}}
+</style>
+</head><body><header><div><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" stroke="#172f32" stroke-width="3" fill="#ffcd45"></circle><path d="M3 12H29L20 19L18 30H14L12 19Z" fill="#172f32"></path><circle cx="16" cy="16" r="3" fill="white"></circle></svg>駕照練習場</div><div><button class="plain" onclick="guide()">考前小抄</button><button class="plain" id="quit" onclick="exitGame()" hidden="">回首頁</button></div></header>
+<main id="app"></main>
+<footer><span>依教練筆記設計，實際操作請遵循教練指導與考場規定。</span><button class="plain" onclick="downloadGame()">下載離線版 ↓</button></footer>
+<dialog id="book"></dialog>
+<template id="hero"><div class="intro"><div class="title"><span class="tag">READY TO DRIVE</span><h1>起步記憶王</h1><p>上車前到出發，你能一路答對嗎？</p></div>
+<svg class="scape" viewBox="0 0 940 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<g id="tree"><path d="M0 0V-68" stroke="#193638" stroke-width="7"></path><path d="M-28-53Q-22-123 0-123T28-53Q25-25 0-25T-28-53" fill="#198574" stroke="#183b39" stroke-width="3"></path><path d="M-16-69L0-54L13-77M0-90V-20" stroke="#193638" stroke-width="3" fill="none"></path></g>
+<g id="cone" stroke="#182f32" stroke-width="3" stroke-linejoin="round"><path d="M-20 0L-5-55H5L20 0" fill="#fc6531"></path><path d="M-12-29H12L16-16H-16" fill="#fff9dc" stroke="none"></path><rect x="-25" y="-6" width="50" height="10" rx="4" fill="#ff903c"></rect></g>
+<g id="cloud" fill="#fffbe9"><path d="M0 0Q0-20 24-20C35-62 86-53 90-22Q124-23 124 0Z"></path></g></defs>
+<circle cx="755" cy="103" r="77" fill="#ffe37a"></circle><use href="#cloud" x="402" y="88"></use><use href="#cloud" x="819" y="68"></use>
+<path fill="#72c1ad" d="M0 200Q138 152 250 201Q390 140 446 158Q532 75 610 178Q820 90 940 133V260H0Z"></path>
+<path d="M0 219Q100 169 215 222Q351 180 440 199Q514 135 648 208Q790 147 940 190V260H0" fill="#9fce70"></path>
+<use href="#tree" transform="translate(392 223) scale(.62)"></use><use href="#tree" transform="translate(431 223) scale(.89)"></use><use href="#tree" transform="translate(915 220) scale(.93)"></use>
+<path d="M0 225H940V340H0Z" fill="#52686c"></path><path stroke="#fff5d8" stroke-width="6" d="M0 235H940M518 235L226 340M740 235L940 327"></path><path stroke="#fff6cb" stroke-width="8" d="M0 295H390" stroke-dasharray="82 38"></path>
+<g stroke="#182f32" stroke-width="4" stroke-linejoin="round"><path d="M844 226V109"></path><rect x="813" y="96" width="62" height="62" rx="8" fill="#ffce42" transform="rotate(45 844 127)"></rect><path d="M834 149V126Q834 118 844 118H858M847 107L859 118L847 129" fill="none" stroke-width="7"></path>
+<ellipse cx="634" cy="286" rx="174" ry="20" fill="#263f44" stroke="none"></ellipse>
+<g transform="translate(635 0)">
+<rect x="-127" y="220" width="48" height="68" rx="12" fill="#203438"></rect><rect x="79" y="220" width="48" height="68" rx="12" fill="#203438"></rect>
+<path fill="#ff7739" d="M-107 169Q-123 137-145 147Q-160 168-111 175M107 169Q123 137 145 147Q160 168 111 175"></path>
+<path fill="#ff823e" d="M-128 248Q-138 184-107 164L-82 106Q-74 85-48 84H48Q74 85 82 106L107 164Q138 184 128 248Q125 266 105 266H-105Q-125 266-128 248Z"></path>
+<path d="M-93 162L-71 111Q-68 99-50 99H50Q68 99 71 111L93 162Z" fill="#254a53"></path>
+<path d="M-56 102L-82 159H-54L-25 102M-16 102L-45 159H-34L-5 102" fill="#58858a" stroke="none"></path>
+<path d="M-109 183Q0 169 109 183" stroke="#ffbe6b" stroke-width="7" fill="none"></path>
+<rect x="-124" y="234" width="248" height="29" rx="13" fill="#ffebca"></rect>
+<circle cx="-88" cy="207" r="21" fill="#fffada"></circle><circle cx="88" cy="207" r="21" fill="#fffada"></circle>
+<path d="M-44 207H44Q39 225 0 225T-44 207" fill="#273a3a"></path><rect x="-40" y="235" width="80" height="27" rx="5" fill="white"></rect>
+<text x="0" y="255" text-anchor="middle" font-size="19" font-weight="bold" stroke="none" fill="#182f32">GO-168</text>
+<rect x="-43" y="59" width="86" height="25" rx="7" fill="#ffda52"></rect><text x="0" y="78" text-anchor="middle" font-size="17" font-weight="bold" stroke="none" fill="#182f32">學　習</text></g></g>
+<use href="#cone" transform="translate(422 277) scale(.87)"></use><use href="#cone" transform="translate(834 310) scale(1.23)"></use>
+</svg></div></template>
+<script>
+const source='<!doctype html>'+document.documentElement.outerHTML
+function downloadGame(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([source],{type:'text/html;charset=utf-8'}));a.download='起步記憶王.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+const phases=['繞車檢查','開門上車','駕駛座準備','通電檢查','發動引擎','安全起步','上坡轉彎']
+let road=0,hard=0,steps=[],i,used,miss,hints,choices,shown,errors,review,earned
+const items=[
+[0,'人還在車外，先做什麼？','彎腰看車底','檢查輪胎|拉開車門|調整座椅','彎腰確認車底四邊都沒有異物。'],
+[0,'彎腰看車底，四邊都看過了嗎？','前方|後方|左側|右側','','每看一邊就點一下，順序不限。',1],
+[0,'車底沒有異物，接下來呢？','檢查四輪','開啟電源|開車門|上車繫安全帶','繞車檢查四個輪胎，動作俐落。'],
+[0,'點出檢查過的輪胎','左前輪|右前輪|左後輪|右後輪','','四輪都要檢查，順序不限。',1],
+[1,'準備開門，第一步是什麼？','前後查看來車','直接開門|只看前方|只看後方','開門前先看前後方有沒有來車。'],
+[1,'確認安全後，怎麼開門？','先開一小縫|再看前後，安全才開門','一次開到底|只看車內','兩段式開門，開一小縫後再確認一次。'],
+[2,'坐進駕駛座，依序做四個動作','調整座椅|調整椅背|調整頭枕|繫上安全帶','','座椅、椅背、頭枕，最後繫好安全帶。'],
+[2,'繫好安全帶後，右腳怎麼做？','踩下再放開煞車','踩油門|踩兩下油門|放在車外','右腳踩、放腳煞車。'],
+[2,'通電前，依序確認哪兩件事？','排檔在 P 檔|手煞車已拉起','排檔在 D 檔|手煞車已放下','確認 P 檔，再確認手煞車已拉起。'],
+[3,'要檢查儀表板了，先做什麼？','開紅火（通電）','直接發動引擎|放手煞車|打入 D 檔','先開紅火，讓電源接通。'],
+[3,'大聲念出五項，邊念邊點','手煞車|充電|機油|溫度|油量','胎壓|里程|車速','手煞車、充電、機油、溫度、油量，確認顯示正常。',1],
+[3,'用手比、快速念，依序調整後視鏡','左後視鏡|中央後視鏡|右後視鏡','','左、中、右，依序比出位置。'],
+[4,'後視鏡調整好了，接著呢？','啟動引擎|確認儀表板正常','直接起步|關閉電源','啟動引擎後，確認儀表板正常。'],
+[4,'儀表板正常，怎麼測試腳煞車？','試踩一次|再試踩一次|念「煞車正常」','直接起步','試踩腳煞車兩下，確認正常再說「煞車正常」。'],
+[5,'車子還沒移動，起步前先做什麼？','打左方向燈','打右方向燈|放下手煞車|打入 D 檔','依這份筆記，場考、道考起終點起步前都先打左方向燈。'],
+[5,'已打左方向燈，踩穩腳煞車後呢？','放下手煞車|打入 D 檔','打入 P 檔|拉起手煞車','踩穩腳煞車，依筆記先放下手煞車，再入 D 檔。'],
+[5,'起步前，依序確認三個方向','探頭看左後方|看右後方|看左後視鏡','只看正前方','探頭看左後方，再看右後方，最後看左後視鏡。'],
+[5,'確認周圍安全，可以怎麼做？','平穩起步','原地改打右燈|急踩油門|打入 P 檔','確認安全後平穩起步。'],
+[6,'車子剛移動，要右轉上坡了！','立即改打右方向燈','繼續打左燈|直接右轉|關掉方向燈','這條場考路線起步後馬上改打右燈，確認安全再右轉上坡。']]
+const list=()=>road?items.slice(0,-1):items
+let kind=4,fillSet=new Set()
+const formats=['選擇題','填空題','混合題','實境模擬','排序題']
+const blanks=[
+['檢查車底時，要＿確認沒有異物。','彎腰|彎下腰|俯身|蹲下'],
+['車底的前、後、左、右，共要檢查＿邊。','4|四|四邊|4邊'],
+['車底確認無異物後，接著檢查四個＿。','輪胎|車胎|輪子|車輪'],
+['輪胎一共要檢查＿輪。','4|四|4輪|四輪'],
+['開門前，要查看＿有沒有來車。','前後|前後方|前方後方|前方和後方|前後兩側|前後兩方'],
+['先開一小縫，再確認安全才開門，這叫做＿式開門。','兩段|2段|兩段式|2段式|兩段式開門|2段式開門'],
+['依序調整＿、＿、＿，最後繫上＿。','座椅|椅子|座位|座椅位置','椅背|靠背','頭枕|頭靠','安全帶'],
+['用＿腳踩下再放開腳煞車。','右|右腳'],
+['通電前，確認排檔在＿檔，手煞車已＿。','P|P檔|停車|停車檔','拉起|拉上|拉緊|拉好|拉起來'],
+['引擎還沒發動，先開＿，讓電源接通。','紅火|電源|ON|開紅火'],
+['開紅火後，念出並填入五個檢查項目（順序不限）。＿ ＿ ＿ ＿ ＿','手煞車|手煞|手煞車燈|駐車煞車','充電|充電燈|電瓶|電瓶燈|充電系統','機油|機油燈|機油壓力','溫度|水溫|引擎溫度|水溫表','油量|油表|油量表|燃油量'],
+['用手比出後視鏡，依序念「＿、＿、＿」。','左|左邊|左後視鏡','中|中間|中央|中央後視鏡|中間後視鏡','右|右邊|右後視鏡'],
+['調好後視鏡，啟動＿，再確認＿正常。','引擎|發動機','儀表板|儀表|儀錶板'],
+['試踩腳煞車＿下，再念「＿正常」。','2|2下|2次','煞車|腳煞車|煞車正常|腳煞車正常'],
+['起步前，車子還沒動，先打＿方向燈。','左|左邊|左側|左燈|左轉|左方向燈|左轉方向燈'],
+['踩穩腳煞車，放下＿，再打入＿檔。','手煞車|手煞|駐車煞車','D|D檔|前進|前進檔'],
+['先探頭看＿，再看＿，最後看＿後視鏡。','左後方|左後|左後面','右後方|右後|右後面','左|左邊|左側|左後視鏡'],
+['確認周圍安全後，就可以平穩＿。','起步|出發|前進|駛出|移動|開車'],
+['場考車子剛移動，要右轉上坡，立即改打＿方向燈。','右|右邊|右側|右燈|右轉|右方向燈|右轉方向燈']
+]
+function norm(s){return s.normalize('NFKC').toUpperCase().replace(/[\s，。、,！!「」]/g,'').replaceAll('剎','煞').replaceAll('擋','檔').replace(/[兩二]/g,'2')}
+function grade(n,values){
+ const keys=blanks[n].slice(1).map(k=>k.split('|').map(norm)),seen=new Set()
+ return values.map((v,j)=>{let k=keys.findIndex(row=>row.includes(norm(v)))
+ if(k<0||seen.has(k)||(n!==10&&k!==j))return false
+ seen.add(k);return true})
+}
+function fillPage(){
+ const t=steps[i],n=items.indexOf(t),[prompt,...keys]=blanks[n]
+ let line=prompt.split('＿').map((s,j)=>s+(j<keys.length?'<input aria-label="第 '+(j+1)+' 格" placeholder="第 '+(j+1)+' 格" autocomplete="off" maxlength="24" required>':'')).join('')
+ app.innerHTML='<section class="game"><div class="top"><div class="row"><b>'+(road?'道考':'場考')+' ／ '+phases[t[0]]+'</b><b>'+(i+1)+' / '+steps.length+'</b></div><div class="bar"><div id="progress" style="width:'+100*i/steps.length+'%"></div></div></div><div class="panel"><div class="row"><small>'+(review?'加強複習':hard?'記憶挑戰':'提示練習')+'　填空題</small><button class="plain" id="reveal">看答案</button></div><h2>補齊起步口訣</h2><form><div class="line">'+line+'</div><div role="status" class="note" id="feedback">'+(hard?'輸入答案，填完所有空格再送出。':'提示：'+t[4])+'</div><div id="action"><button class="go">送出答案</button></div></form></div></section>'
+ const form=app.querySelector('form'),fields=[...form.querySelectorAll('input')],feedback=app.querySelector('#feedback'),reveal=app.querySelector('#reveal')
+ reveal.onclick=()=>{hints=true;reveal.hidden=true;feedback.textContent='參考答案：'+keys.map(k=>k.split('|')[0]).join('、')+'。請再填一次。'}
+ form.onsubmit=e=>{
+ e.preventDefault()
+ if(form.dataset.done)return
+ const marks=grade(n,fields.map(f=>f.value))
+ fields.forEach((f,j)=>{f.readOnly=marks[j];f.setAttribute('aria-invalid',!marks[j])})
+ if(marks.includes(false)){
+ miss=true
+ feedback.textContent='再試一次！請修正第 '+marks.flatMap((ok,j)=>ok?[]:[j+1]).join('、')+' 格。'+(hints||!hard?' 參考答案：'+keys.map(k=>k.split('|')[0]).join('、'):'')
+ fields[marks.indexOf(false)].select();return
+ }
+ form.dataset.done='1';reveal.hidden=true
+ if(miss||hints)errors.push(t);else earned++
+ feedback.textContent='✓ 答對了！'+t[4]
+ app.querySelector('#progress').style.width=100*(i+1)/steps.length+'%'
+ app.querySelector('#action').innerHTML='<button type="button" id="advance" class="go" onclick="i++;next()">'+(i+1===steps.length?'查看成績':'下一題')+'　→</button>'
+ app.querySelector('#advance').scrollIntoView({block:'nearest'})
+ }
+}
+function pair(labels,v,key){return '<div class="pair">'+labels.map((s,k)=>'<button aria-pressed="'+(k===v)+'" class="'+(k===v?'on':'')+'" onclick="'+key+'='+k+';home()">'+(k===v?'✓　':'')+s+'</button>').join('')+'</div>'}
+let sim,ac
+const groups=[
+ ['車底檢查','彎腰，確認車底四邊沒有異物。','前側 後側 左側 右側'],
+ ['輪胎檢查','逐一查看四個輪胎。','左前輪 左後輪 右前輪 右後輪'],
+ ['兩段式開門','查看前後來車，再操作車門。','看前 看後 開小縫 看前 看後 開車門 上車'],
+ ['調整坐姿','調好座椅、椅背和頭枕，再繫安全帶。','座椅 椅背 頭枕 安全帶'],
+ ['通電前確認','檢查腳煞車、排檔與手煞車，再開紅火。','踩放 P檔 手煞車 紅火'],
+ ['儀表板檢查','點一下念一項，五項都要確認。','手煞車 充電 機油 溫度 油量'],
+ ['調整後視鏡','依序調整三面後視鏡。','左鏡 中鏡 右鏡'],
+ ['發動與試煞','發動引擎，確認儀表板，再試踩兩下。','發動 儀表板 試踩 試踩'],
+ ['準備起步','先打方向燈，踩穩腳煞車，再操作手煞車和排檔。','左燈 踩穩 放手煞 D檔'],
+ ['確認周圍','探頭查看兩側後方，再確認後視鏡。','左後方 右後方 左鏡 起步'],
+ ['場考上坡','車子已移動，準備右轉上坡。','右燈']
+]
+const outside=`<svg viewBox="0 0 760 430" preserveAspectRatio="none">
+<defs>
+<linearGradient id="paint" x2="0" y2="1"><stop stop-color="#b54316"/><stop offset=".12" stop-color="#ff8d41"/><stop offset=".32" stop-color="#ffc375"/><stop offset=".67" stop-color="#ff812f"/><stop offset=".9" stop-color="#ec5419"/><stop offset="1" stop-color="#952f11"/></linearGradient>
+<linearGradient id="glass" x2="1" y2=".35"><stop stop-color="#142935"/><stop offset=".5" stop-color="#538198"/><stop offset=".52" stop-color="#8bb2bd"/><stop offset=".65" stop-color="#416981"/><stop offset="1" stop-color="#162635"/></linearGradient>
+<pattern id="lot" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#536569"/><path d="M0 80V0H80" stroke="#667778" fill="none"/></pattern>
+<g id="tire"><rect width="78" height="39" rx="10" fill="#141e22" stroke="#091418" stroke-width="3"/><path d="M8 6H70M8 32H70" stroke="#647277" stroke-width="3" stroke-dasharray="5 3"/></g>
+</defs><rect width="760" height="430" fill="url(#lot)"/><path d="M0 64H675V366H0" fill="none" stroke="#fff8d9" stroke-width="6"/><path d="M0 16H760" stroke="#ffce50" stroke-width="6" stroke-dasharray="38 18"/>
+<path d="M691 216H738M717 196L738 216L717 236" fill="none" stroke="#ffcf5d" stroke-width="8"/>
+<g id="auto"><rect x="150" y="135" width="482" height="199" rx="82" fill="#16262a" opacity=".7"/>
+<use href="#tire" x="201" y="101"/><use href="#tire" x="484" y="101"/><use href="#tire" x="201" y="294"/><use href="#tire" x="484" y="294"/>
+<g stroke="#63311f" stroke-width="3"><rect x="144" y="116" width="476" height="200" rx="60" fill="url(#paint)"/>
+<path d="M494 143L581 150Q611 214 581 282L494 289" fill="none" stroke="#bf501a"/>
+<path d="M209 148Q349 94 488 140Q523 215 488 292Q341 337 209 282Q184 215 209 148" fill="url(#glass)" stroke="#1e3339" stroke-width="7"/>
+<path d="M279 155L222 144M279 277L222 290M407 155L487 137M407 277L487 295M344 123V308" stroke="#eb702b" stroke-width="10"/>
+<rect x="268" y="150" width="153" height="132" rx="26" fill="url(#paint)"/>
+<path d="M154 155L170 133M154 277L170 299" stroke="#ed3429" stroke-width="15"/><path d="M583 135Q607 147 609 180M583 297Q607 285 609 252" stroke="#fff7cf" stroke-width="13"/>
+<path d="M461 309l8 27q24-4 13-30" fill="#ff8139"/>
+<g id="door" style="transform-origin:473px 130px"><path d="M346 118H470L478 137L410 151H346Z" fill="url(#paint)"/><path d="M462 122L470 91Q495 92 483 127" fill="#ff9540"/><path d="M357 127H383" stroke="#ffebcf" stroke-width="6"/></g></g></g>
+<g id="beam" opacity="0" fill="#fff9bc88"><path d="M0 0L-64 93H64Z"/><circle r="14" fill="#ffcf45"/></g>
+<g id="eye" opacity="0"><circle r="34" fill="#00a98433" stroke="#69ffcb" stroke-width="5"/><path d="M-15 0L-4 12L19-13" fill="none" stroke="#fff" stroke-width="7"/></g>
+</svg>`
+const reflected='<rect width="112" height="48" rx="14" fill="#213138"/><rect x="6" y="5" width="100" height="37" rx="10" fill="#abdde4"/><path d="M9 27L39 16L77 24L102 12V38H9" fill="#489789"/><path d="M45 23H64L88 40H25Z" fill="#597078"/><path d="M56 26V40" stroke="white" stroke-dasharray="3 3"/>'
+function dial(x,id,label){return `<g transform="translate(${x} 251)"><circle r="57" fill="#0d1a22" stroke="#92a9af" stroke-width="4"/>${Array.from({length:23},(_,k)=>'<path d="M0 -49V-41" stroke="'+(k>18?'#fc6646':'#e9f7f7')+'" stroke-width="3" transform="rotate('+(k*11-121)+')"/>').join('')}<text y="32" text-anchor="middle" fill="#dadfdb" font-size="12">${label}</text><g id="${id}"><path d="M-37 23L0 -3L5 3Z" fill="#ff6637"/></g><circle r="6" fill="silver"/></g>`}
+const inside=`<svg viewBox="0 0 760 430" preserveAspectRatio="none">
+<defs><linearGradient id="dash" x2="0" y2="1"><stop stop-color="#526671"/><stop offset=".4" stop-color="#25333d"/><stop offset="1" stop-color="#0e1a22"/></linearGradient>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#dee8e9"/><stop offset="1" stop-color="#778993"/></linearGradient></defs>
+<g id="view" style="transform-origin:380px 110px">
+<rect x="-450" width="1700" height="250" fill="#a2e0ec"/><circle cx="546" cy="62" r="35" fill="#ffde82"/>
+<path d="M-450 129L-100 47L100 101L232 44L410 121L537 81L760 128L960 38L1300 128V230H-450" fill="#68aca1"/>
+<rect x="-450" y="114" width="1700" height="108" fill="#99c770"/>
+${Array.from({length:20},(_,j)=>'<g transform="translate('+(j*83-422)+' 110)"><path d="M0 28V-12" stroke="#573f32" stroke-width="6"/><ellipse cy="-16" rx="19" ry="29" fill="#237965"/></g>').join('')}
+<path d="M337 112H409L720 213H-8Z" fill="#66767c"/><path d="M337 113L45 207M409 113L683 207" stroke="white" stroke-width="4"/>
+<path id="dashes" d="M373 111L345 210" stroke="#ffdc61" stroke-width="6" stroke-dasharray="16 14"/>
+<g fill="#ff7636" stroke="white" stroke-width="3"><path d="M178 139L167 165H189Z M543 135L531 162H555Z"/></g></g>
+<path d="M0 0H760V25Q390 3 0 25ZM34 15L92 200H125L67 16M708 12L641 198H674L749 10" fill="#21313b"/>
+<path d="M0 174Q340 151 760 180V430H0" fill="url(#dash)"/><path d="M0 198H760" stroke="#97a8b1" stroke-width="4"/>
+${[[10,111],[324,22],[638,111]].map(([x,y],j)=>'<g transform="translate('+x+' '+y+')"><g id="m'+j+'" style="transform-origin:56px 24px">'+reflected+'</g></g>').join('')}
+<path d="M88 304Q94 154 246 158Q403 152 421 304Z" fill="#0c161e" stroke="#526370" stroke-width="6"/>
+${dial(188,'rpm','× 1000')}${dial(322,'speed','km/h')}
+<g id="power" opacity=".15"><text x="255" y="240" fill="#ccfff4" font-size="26" text-anchor="middle" id="gearText">P</text><g id="lamps" fill="#ff9851"><circle cx="233" cy="276" r="6"/><circle cx="253" cy="276" r="6"/><circle cx="273" cy="276" r="6"/></g></g>
+<path id="leftLight" d="M186 179H161L175 166M161 179L175 192" stroke="currentColor" color="#455a60" stroke-width="7" fill="none"/>
+<path id="rightLight" d="M328 179H353L339 166M353 179L339 192" stroke="currentColor" color="#455a60" stroke-width="7" fill="none"/>
+<g id="steer" style="transform-origin:250px 327px"><circle cx="250" cy="327" r="142" stroke="#101a22" stroke-width="26" fill="none"/><circle cx="250" cy="327" r="151" stroke="#566670" stroke-width="3" fill="none"/><path d="M112 309L387 309L380 345L299 365L272 430H228L205 364L118 345Z" fill="url(#metal)"/><rect x="192" y="295" width="116" height="80" rx="34" fill="#263842"/><circle cx="250" cy="332" r="16" fill="none" stroke="#a8b5bd" stroke-width="4"/></g>
+<rect x="443" y="211" width="267" height="77" rx="15" fill="#101c23" stroke="#81959e" stroke-width="4"/>
+<text id="displaySim" x="576" y="257" font-size="22" text-anchor="middle" fill="#9bf6df">POWER OFF</text>
+<g id="pedal" style="transform-origin:70px 355px"><path d="M66 287L74 372" stroke="#839299" stroke-width="15"/><rect x="23" y="339" width="100" height="60" rx="12" fill="#111d24" stroke="#829699" stroke-width="5"/><path d="M36 353H109M36 367H109M36 381H109" stroke="#677a82" stroke-width="6"/></g>
+<rect x="466" y="303" width="122" height="119" rx="21" fill="#101921" stroke="#a3b0b9" stroke-width="4"/><text x="479" y="329" fill="white" font-size="19">P<tspan x="479" dy="27">R</tspan><tspan x="479" dy="27">N</tspan><tspan x="479" dy="27">D</tspan></text><path d="M538 326V399" stroke="#677784" stroke-width="17"/><rect id="lever" x="507" y="304" width="61" height="43" rx="15" fill="url(#metal)"/>
+<g id="park" style="transform-origin:704px 406px"><path d="M704 406L640 327" stroke="#0b141a" stroke-width="31" stroke-linecap="round"/><path d="M689 373L639 313" stroke="#83979f" stroke-width="6"/></g>
+<g id="seatView"><rect width="760" height="430" fill="#122531ba"/><path d="M154 405H646" stroke="#adbdc0" stroke-width="10"/><g id="seat"><path d="M232 398V332H427V398" fill="#46565e"/><rect x="190" y="290" width="289" height="63" rx="27" fill="url(#metal)" stroke="#1e2d36" stroke-width="5"/><g id="backrest" style="transform-origin:219px 311px"><rect x="181" y="111" width="83" height="207" rx="32" fill="#879da9" stroke="#1e2d36" stroke-width="6"/><g id="headrest"><path d="M220 137V70" stroke="silver" stroke-width="15"/><rect x="176" y="43" width="95" height="78" rx="21" fill="url(#metal)" stroke="#1e2d36" stroke-width="6"/></g></g><circle cx="217" cy="319" r="19" fill="#26363f"/></g><path id="belt" d="M173 65L460 318" stroke="#ffc44e" stroke-width="22" stroke-dasharray="400" stroke-dashoffset="400"/></g>
+<g id="cluster" visibility="hidden"><rect x="30" y="72" width="700" height="296" rx="36" fill="#0f1b23" stroke="#92a6ac" stroke-width="7"/>${['( ! )','▣','◩','♨','E │ F'].map((s,j)=>'<text id="lamp'+j+'" x="'+(111+134*j)+'" y="212" font-size="42" text-anchor="middle" fill="#ffc65b">'+s+'</text>').join('')}</g>
+</svg>`
+const pins=[
+ '前側:89:50 後側:11:50 左側:50:14 右側:50:86',
+ '左前輪:70:17 左後輪:30:17 右前輪:70:83 右後輪:30:83',
+ '看前:85:32 看後:15:32 開小縫:51:30',
+ '座椅:47:74 椅背:29:48 頭枕:24:16 安全帶:73:44',
+ '踩放:10:84 P檔:71:74 手煞車:88:88 紅火:76:49',
+ '手煞車:15:63 充電:32:63 機油:50:63 溫度:68:63 油量:85:63',
+ '左鏡:10:31 中鏡:50:12 右鏡:90:31',
+ '發動:76:50 儀表板:33:57 試踩:10:84',
+ '左燈:18:40 右燈:48:40 踩穩:10:84 放手煞:88:86 D檔:69:91',
+ '左後方:13:13 右後方:87:13 左鏡:10:35 起步:51:30',
+ '左燈:18:40 右燈:48:40'
+]
+const el=id=>document.getElementById(id)
+function sound(f,d=.09){
+ try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.05,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch{}
+}
+function runSim(){
+ sim={g:0,done:[],count:0,wrong:new Set(),busy:false,total:groups.slice(0,road?10:11).reduce((s,t)=>s+t[2].split(' ').length,0)}
+ quit.hidden=false
+ app.innerHTML='<section id="sim"><div class="row"><b id="phase"></b><span id="counter"></span><button class="plain" id="cue" onclick="simHelp()">提示</button></div><div class="bar"><div id="meter"></div></div><div id="stage">'+outside+'<div id="pins"></div></div><div class="coach" aria-live="polite" id="coach"></div></section>'
+ scrollTo(0,0);paintSim()
+}
+function simHelp(){if(!sim.busy){sim.help=true;sim.wrong.add(sim.g);paintSim()}}
+function paintSim(){
+ const {g,done,count,total}=sim,[name,tip,seq]=groups[g],order=seq.split(' '),free=[0,1,5].includes(g)
+ sim.valid=free?order.filter(x=>!done.includes(x)):[order[done.length]]
+ const assist=!hard||sim.help
+ el('phase').textContent=(road?'道考':'場考')+' · '+name
+ el('counter').textContent=count+' / '+total
+ el('meter').style.width=100*count/total+'%'
+ el('cue').hidden=assist
+ if(g===3&&!done.length&&!el('seat')){el('stage').innerHTML=inside+'<div id="pins"></div>';el('backrest').style.transform='rotate(-18deg)'}
+ if(g>=4){el('seatView').style.display='none';el('cluster').setAttribute('visibility',g===5?'visible':'hidden')}
+ let map=pins[g]
+ if(g===2&&done.length>=3)map=map.replace('開小縫:51:30','開車門:51:15')
+ if(g===2&&done.length===6)map='上車:50:46'
+ el('pins').innerHTML=map.split(' ').map(s=>{
+ const [label,x,y]=s.split(':'),checked=free&&done.includes(label)
+ return '<button style="left:'+x+'%;top:'+y+'%" class="pin '+(checked?'checked':assist&&sim.valid.includes(label)?'target':'')+'" '+(checked?'disabled':'')+' onclick="act(this.dataset.key)" data-key="'+label+'">'+(checked?'✓':'')+label+'</button>'
+ }).join('')
+ el('coach').innerHTML='<small>'+(sim.last||'點畫面上的操作鈕，跟著做一次。')+'</small><h3>'+(assist?(free?tip:'下一步　'+sim.valid[0]):'憑記憶操作，下一步要做什麼？')+'</h3><small>'+(assist&&!free?tip:'本段進度　'+done.length+' / '+order.length)+'</small>'
+}
+function fx(id,cls){let e=el(id);e.classList.remove(cls);void e.getBoundingClientRect();e.classList.add(cls)}
+function turn(id,str){el(id).style.transform=str}
+function pan(dir){turn('view','scale(1.35) translateX('+dir+'px)')}
+function signal(left){
+ for(let id of ['leftLight','rightLight']){
+ const on=left===(id==='leftLight');el(id).style.color=on?'#6cff8e':'#455a60';el(id).classList.toggle('flash',on)}
+}
+function act(key){
+ const s=sim,{g,done}=s
+ if(s.busy)return
+ if(!s.valid.includes(key)){
+ s.wrong.add(g);sound(145,.22)
+ el('coach').innerHTML='<h3 class="warn">順序再想一下，先別按「'+key+'」。</h3><small>'+(!hard||s.help?groups[g][1]:'卡住時可以按上方提示。')+'</small>';return
+ }
+ s.busy=true;done.push(key);s.count++;sound(540)
+ let delay=510,reply=key+' ✓'
+ const display=t=>el('displaySim').textContent=t
+ if(g<2){
+ const [x,y,r]=[[[620,215,90],[144,215,-90],[380,112,0],[380,318,180]],[[525,116],[240,116],[525,315],[240,315]]][g][groups[g][2].split(' ').indexOf(key)]
+ let id=g?'eye':'beam'
+ el(id).setAttribute('transform','translate('+x+' '+y+') rotate('+(r||0)+')');fx(id,'scan')
+ el('auto').style.transformOrigin=x+'px '+y+'px';fx('auto','peek');delay=920;reply=key+(g?' 胎況正常':' 車底無異物')
+ }else if(g===2){
+ if(key.startsWith('看')){turn('auto','translateX('+(key==='看前'?-100:100)+'px)');reply=key+'方，沒有來車'}
+ else{turn('auto','');turn('door','rotate('+(key==='開小縫'?13:62)+'deg)');sound(200,.3);delay=760
+ if(key==='上車'){el('stage').querySelector('svg').style.opacity='.25';reply='已上車，關好車門'}}
+ }else if(g===3){
+ if(key==='座椅')turn('seat','translateX(58px)')
+ if(key==='椅背')turn('backrest','rotate(-4deg)')
+ if(key==='頭枕')turn('headrest','translateY(-31px)')
+ if(key==='安全帶'){let b=el('belt');b.style.transition='stroke-dashoffset .5s';b.style.strokeDashoffset=0;reply='喀！已繫好安全帶';delay=850}
+ }else if(g===4){
+ if(key==='踩放')fx('pedal','press')
+ if(key==='P檔'){fx('lever','peek');el('lever').style.transformOrigin='537px 324px';display('P  ·  停車檔')}
+ if(key==='手煞車'){turn('park','rotate(6deg)');display('手煞車已拉起')}
+ if(key==='紅火'){el('power').style.opacity=1;display('ON  ·  電源開啟');turn('rpm','rotate(85deg)');delay=800}
+ }else if(g===5){
+ el('lamp'+groups[g][2].split(' ').indexOf(key)).style.fill='#67ffbf';reply='已確認「'+key+'」';display('ON  ·  '+done.length+' / 5')
+ }else if(g===6){turn('m'+['左鏡','中鏡','右鏡'].indexOf(key),'rotate('+(done.length===1?7:-5)+'deg) scale(1.12)')}
+ else if(g===7){
+ if(key==='發動'){sound(82,.6);turn('rpm','rotate(31deg)');el('lamps').style.opacity=.15;display('引擎運轉中')}
+ if(key==='儀表板'){display('儀表板正常');el('power').style.fill='#65ff99'}
+ if(key==='試踩'){fx('pedal','press');reply=done.length===3?'試踩第 1 下':'試踩第 2 下，煞車正常';display(reply)}
+ }else if(g===8){
+ if(key==='左燈'){signal(true);display('← 左方向燈')}
+ if(key==='踩穩'){turn('pedal','translateY(17px) scaleY(.8)');display('踩住腳煞車')}
+ if(key==='放手煞'){turn('park','rotate(-38deg)');display('手煞車已放下')}
+ if(key==='D檔'){turn('lever','translateY(74px)');el('gearText').textContent='D';display('D  ·  前進檔')}
+ }else if(g===9){
+ if(key.endsWith('方')){pan(key==='左後方'?232:-232);display(key+'無來車');reply='探頭確認'+key+'安全';delay=770}
+ if(key==='左鏡'){turn('view','');turn('m0','translate(70px,12px) scale(2.2)');display('左鏡確認安全');delay=850}
+ if(key==='起步'){turn('pedal','');turn('speed','rotate(15deg)');turn('view','scale(1.18)');el('stage').classList.add('moving');display('D   ·   5 km/h');delay=road?1000:260}
+ }else{signal(false);turn('steer','rotate(47deg)');pan(-65);display('右燈 → 準備上坡');delay=1050}
+ el('coach').innerHTML='<h3>✓ '+reply+'</h3>';s.last='✓ '+reply
+ setTimeout(()=>{
+ if(sim!==s||!el('stage'))return
+ if(g===2&&key==='看後')turn('auto','');if(key==='左鏡'&&g===9)turn('m0','rotate(7deg)')
+ if(done.length===groups[g][2].split(' ').length){s.g++;s.done=[];s.help=false}
+ if(s.count===s.total){
+ el('pins').innerHTML='';el('meter').style.width='100%';el('counter').textContent=s.total+' / '+s.total;el('phase').textContent='順利出發！';el('cue').hidden=quit.hidden=true
+ el('coach').innerHTML='<h3>完成 '+s.total+' 個動作！</h3>'+(s.wrong.size?'下次再練：'+[...s.wrong].map(j=>groups[j][0]).join('、'):'全程順序正確！')+'<div class="row"><button onclick="home()">回首頁</button><button onclick="runSim()">再練一次</button></div>';sound(840,.4);return}
+ s.busy=false;paintSim()
+ },delay)
+}
+
+const sequence=[
+'彎腰檢查車底四邊無異物','檢查四個輪胎','開門前查看前後來車','車門先開一小縫','再看前後，確認安全才開門上車',
+'調整座椅位置','調整椅背','調整頭枕','繫好安全帶','右腳踩下再放開煞車','確認排檔在 P 檔','確認手煞車已拉起',
+'開紅火，接通電源','念出並確認手煞車、充電、機油、溫度、油量','調整左後視鏡','調整中央後視鏡','調整右後視鏡',
+'啟動引擎','確認儀表板正常','試踩腳煞車兩下，念「煞車正常」','打左方向燈','踩穩腳煞車','放下手煞車','打入 D 檔',
+'探頭看左後方','看右後方','查看左後視鏡','確認安全，平穩起步','車動後立即改打右方向燈，準備右轉上坡']
+let deck,rank,checking,marked,tries
+function orderStart(){
+ quit.hidden=false
+ deck=sequence.slice(0,sequence.length-road).map((_,j)=>j)
+ for(let j=deck.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[deck[k],deck[j]]=[deck[j],deck[k]]}
+ rank=[];checking=marked=false;tries=0
+ app.innerHTML='<div id="sorter"><div id="sortTop"></div><div id="cards"></div><div id="sortEnd"></div></div>'
+ drawOrder();scrollTo(0,0)
+}
+function toggleRank(n){
+ const j=rank.indexOf(n)
+ if(j<0)rank.push(n);else rank.splice(j,1)
+ marked=false;drawOrder()
+ el('step'+n)?.focus({preventScroll:true})
+}
+function shiftRank(j,d){
+ const k=j+d
+ if(k<0||k>=rank.length)return
+ const y=el('step'+rank[j]).getBoundingClientRect().top
+ ;[rank[j],rank[k]]=[rank[k],rank[j]]
+ marked=false;drawOrder()
+ const moved=el('step'+rank[k])
+ window.scrollBy(0,moved.getBoundingClientRect().top-y)
+ moved.querySelector(d<0?'.up':'.down').focus({preventScroll:true})
+}
+function reviewOrder(v){checking=v;drawOrder();scrollTo(0,0)}
+function submitOrder(){
+ if(rank.length!==deck.length)return
+ marked=true;tries++;reviewOrder(true)
+}
+function drawOrder(){
+ const count=rank.length,total=deck.length,full=count===total,correct=rank.filter((n,j)=>n===j).length,won=marked&&correct===total
+ const hint=rank.findIndex((n,j)=>n!==j),next=hint<0?count:hint
+ quit.hidden=won
+ let action=won?'<button onclick="home()">回首頁</button><button onclick="orderStart()">再排一次</button>':
+ checking?'<button onclick="reviewOrder(false)">返回選取</button>'+(full?'<button onclick="submitOrder()">送出檢查</button>':''):
+ '<button onclick="toggleRank(rank[rank.length-1])" '+(!count?'disabled':'')+'>復原上步</button><button onclick="reviewOrder(true)" '+(!count?'disabled':'')+'>'+(full?'檢查順序':'查看順序')+'</button>'
+ const note=won?'第 '+tries+' 次送出，全程順序正確！':marked?'紅色步驟位置不對。用 ↑ ↓ 調整，再送出檢查。':checking?'用 ↑ ↓ 移動步驟。'+(full?'排好後送出檢查。':'還有 '+(total-count)+' 步，返回選取即可繼續。'):full?'已全部選完！按「檢查順序」調整或送出。':'依序點卡片編號，再點一次取消，後面的編號會往前補。'
+ el('sortTop').innerHTML='<div class="row"><b>'+(road?'道考':'場考')+' · '+(won?'排序成功！':checking?'我的順序':'全流程排序')+'</b><strong>'+(marked?'位置正確 '+correct:count)+' / '+total+'</strong></div><div class="bar"><div style="width:'+100*(marked?correct:count)/total+'%"></div></div><div role="status">'+note+'</div>'+(!hard&&next<total?'<div class="tip">第 '+(next+1)+' 步　'+sequence[next]+'</div>':'')+'<div class="controls">'+action+'</div>'
+ el('cards').className=checking?'ordered':''
+ el('cards').innerHTML=(checking?rank:deck).map(n=>{
+ const j=rank.indexOf(n),label='<span>'+(j<0?'+':j+1)+'</span><b>'+sequence[n]+'</b>'
+ if(!checking)return '<button id="step'+n+'" aria-pressed="'+(j>=0)+'" onclick="toggleRank('+n+')">'+label+'</button>'
+ return '<div id="step'+n+'" class="entry '+(marked?(j===n?'right':'wrong'):'')+'">'+label+(marked?'<strong>'+(j===n?'✓':'✕')+'</strong>':'')+(won?'':'<button class="up" aria-label="上移第 '+(j+1)+' 步" onclick="shiftRank('+j+',-1)" '+(!j?'disabled':'')+'>↑</button><button class="down" aria-label="下移第 '+(j+1)+' 步" onclick="shiftRank('+j+',1)" '+(j===count-1?'disabled':'')+'>↓</button>')+'</div>'
+ }).join('')
+ el('sortEnd').innerHTML=marked&&!won?'<details><summary>對照正確順序</summary><ol>'+sequence.slice(0,total).map(t=>'<li>'+t+'</li>').join('')+'</ol></details>':''
+}
+
+function home(){sim=null;quit.hidden=true;app.innerHTML='<section>'+hero.innerHTML+'<div class="panel grid"><div><h3>01　選擇路線</h3>'+pair(['場考','道考'],road,'road')+'<small>'+(road?'練到安全起步，後續依實際路況操作。':'起步後還要準備右轉上坡。')+'</small></div><div><h3>02　練習模式</h3>'+pair(['提示練習','記憶挑戰'],hard,'hard')+'<small>'+(hard?'先自己想，答錯可重試，結束後複習錯題。':'跟著口訣做動作，記住每個步驟。')+'</small></div><div class="format"><h3>03　選擇題型</h3>'+pair(formats,kind,'kind')+'<small>'+['從選項中點出正確動作。','自己輸入關鍵字或數字，答錯可以重填。','交替玩選擇題和填空題，每回合隨機決定先玩哪一種。','點車身、開車門，坐進駕駛座操作方向燈與排檔。','把打亂的全部步驟排回正確順序，再送出檢查。'][kind]+'</small></div></div><div style="padding:0 5% 26px"><button class="go" style="margin:0" onclick="kind===4?orderStart():kind===3?runSim():start()">開始'+(kind===4?'排序':kind===3?'模擬':hard?'挑戰':'練習')+'　→</button></div></section>'}
+function guide(){book.innerHTML='<div class="row"><h2>起步口訣</h2><button onclick="book.close()">關閉</button></div><ol>'+list().filter((_,n)=>![1,3].includes(n)).map(t=>'<li>'+t[4]+'</li>').join('')+'</ol><small>僅供停車時背誦。遊戲依點選或輸入的答案計分，不會錄音。</small>';book.showModal()}
+function exitGame(){book.innerHTML='<h2>結束這次練習？</h2><p>這次的進度會清除。</p><div class="row"><button onclick="book.close()">繼續練習</button><button onclick="book.close();home()">回首頁</button></div>';book.showModal()}
+function start(redo=false){if(!redo){const offset=Math.floor(Math.random()*2);fillSet=new Set(list().filter((t,j)=>kind===1||(kind===2&&j%2===offset)))}review=redo;steps=redo?[...errors]:list();i=earned=0;errors=[];quit.hidden=false;next();scrollTo(0,0)}
+function next(){if(i===steps.length)return finish();used=[];shown=!hard;miss=hints=false;let t=steps[i];if(fillSet.has(t))return fillPage();choices=(t[2]+(t[3]?'|'+t[3]:'')).split('|');for(let n=choices.length-1;n>0;n--){let k=Math.floor(Math.random()*(n+1));[choices[n],choices[k]]=[choices[k],choices[n]]}draw()}
+function draw(bad=''){let [p,q,a,d,tip,any]=steps[i],ans=a.split('|'),ok=used.length===ans.length
+app.innerHTML='<section class="game"><div class="top"><div class="row"><b>'+(road?'道考':'場考')+' ／ '+phases[p]+'</b><b>'+(i+1)+' / '+steps.length+'</b></div><div class="bar"><div style="width:'+100*(i+used.length/ans.length)/steps.length+'%"></div></div></div><div class="panel"><div class="row"><small>'+(review?'加強複習':hard?'記憶挑戰':'提示練習')+'　'+(any?'順序不限':'依序點選')+'　'+used.length+' / '+ans.length+'</small>'+(hard&&!shown&&!ok?'<button class="plain" onclick="shown=hints=true;draw()">看提示</button>':'')+'</div><h2>'+q+'</h2><div role="status" class="note '+(bad?'error':'')+'">'+(bad?'再想一下，這一步先別選「'+bad+'」。 ':ok?'✓ 完成！ ':'')+(shown||ok?tip:any?'選出所有符合的項目。':'想想下一個動作，再點選答案。')+'</div><div class="answers">'+choices.map((c,k)=>{let j=used.indexOf(c);return '<button '+(j>=0?'disabled class="done"':bad===c?'class="bad"':'')+' onclick="pick('+k+')">'+(j>=0?(any?'✓ ':j+1+'．'):'')+c+'</button>'}).join('')+'</div>'+(ok?'<button id="advance" class="go" onclick="i++;next()">'+(i+1===steps.length?'查看成績':'下一題')+'　→</button>':'')+'</div></section>'
+if(ok){document.querySelectorAll('.answers button').forEach(b=>b.disabled=true);document.getElementById('advance').scrollIntoView({block:'nearest'})}}
+function pick(k){let t=steps[i],a=t[2].split('|'),c=choices[k];if(used.includes(c)||used.length===a.length)return;if(t[5]?a.includes(c):a[used.length]===c){used.push(c);if(used.length===a.length){if(miss||hints)errors.push(t);else earned++}draw()}else{if(miss)shown=true;miss=true;draw(c)}}
+function finish(){quit.hidden=true;app.innerHTML='<section class="game"><div class="flag"></div><div class="panel"><div class="score">'+earned+' / '+steps.length+'</div><h2>'+(errors.length?'完成了！再練幾題就更熟了':'全部一次答對，漂亮出發！')+'</h2><p>'+(road?'道考':'場考')+'・'+(review?'加強複習':hard?'記憶挑戰':'提示練習')+'・'+formats[kind]+'　'+(hard?'未看提示或答案且':'')+'第一次就答對的題數</p>'+(errors.length?'<h3>答錯或用過提示的題目</h3><ul>'+errors.map(t=>'<li>'+t[4]+'</li>').join('')+'</ul><button class="go" onclick="start(true)">加強複習 '+errors.length+' 題 →</button>':'<div class="note">'+(road?'起步前先打左燈，後續依路況操作。':'起步前左燈，車動後改右燈，確認安全再轉上坡。')+'</div>')+'<div class="row"><button class="plain" onclick="home()">回首頁</button><button class="plain" onclick="hard=1;start()">再玩完整記憶挑戰 →</button></div></div></section>';scrollTo(0,0)}
+home()
+</script></body></html>
